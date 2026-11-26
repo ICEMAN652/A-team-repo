@@ -35,7 +35,7 @@ motor active_toggle=motor(PORT12, ratio18_1, true);
 
 motor lift_1 = motor(PORT3, ratio18_1, true);  
 motor lift_2 = motor(PORT14, ratio18_1, false); 
-motor lift_3 = motor(PORT8, ratio18_1, false);
+motor lift_3 = motor(PORT6, ratio18_1, false);
 
 motor_group lift = motor_group(lift_1, lift_2, lift_3);
 
