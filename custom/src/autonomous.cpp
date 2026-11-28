@@ -225,7 +225,7 @@ void near_side_auton(){
   claw.spin(reverse, 12, volt);//drop preload
   wait(100, msec);
   liftTo(90, false);
-  chkDriveTo(-7.67, 400, true, 12);//back out of allaince goal
+  chkDriveTo(-7.7, 400, true, 12);//back out of allaince goal
   liftTo(0, false);
   //chkResetRight();
   lift.setVelocity(100, velocityUnits::pct);
@@ -260,7 +260,7 @@ void near_side_auton(){
   //chain_bar_pnuematics.set(true);//score the pin stack on allaince goal
   //cascade.spinToPosition(1220, degrees, 90, velocityUnits::pct, false);
 
-  chkDriveTo(-8, 550, false, 10);
+  chkDriveTo(-8, 550, true, 10);
   liftTo(0, false);
   //cascade.spinToPosition(0, degrees, 90, velocityUnits::pct, false);
   //chain_bar_1.spinToPosition(0, degrees, 90, velocityUnits::pct, false);
@@ -268,7 +268,7 @@ void near_side_auton(){
   chkResetLeft();
   //turnToAngle(155, 800, true, 12);
   //claw.spin(fwd, 12, volt);
-  boomerang(37.2, -36, 1, 134, 0.2, 1350, true, 10);//prepare for second pin stack
+  boomerang(37.8, -36, 1, 133, 0.2, 1350, true, 10);//prepare for second pin stack
   //wait(300, msec);
   claw.spin(reverse, 12, volt);
   //chkDriveTo(4.2, 700, false, 5);//drive into it
@@ -282,9 +282,9 @@ void near_side_auton(){
   liftTo(150, false);
   
 
-  moveToPoint(24, -22.4, 1, 1050, false, 12);//get out of area
+  moveToPoint(24, -20.4, 1, 1100, false, 12);//get out of area
   liftTo(400, false);
-  boomerang(-22, -51, 1, -90, 0.3, 1450, false, 12);//allign to neutral goal
+  boomerang(-21, -48, 1, -90, 0.3, 1450, false, 12);//allign to neutral goal
   driveTo(5, 400, true, 7);
   chkResetLeft();
   liftTo(250, true, 300);
