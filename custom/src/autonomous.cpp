@@ -254,6 +254,7 @@ void near_side_auton(){
   lift.setVelocity(100, velocityUnits::pct);
   claw.spin(fwd, 0, volt);
   liftTo(140, true);
+  
   claw.spin(reverse, 12, volt);//score the first pin stack
   //wait(100, msec);
   //cascade.spinToPosition(550, degrees, 90, velocityUnits::pct, true); //lower b4 score
