@@ -43,10 +43,6 @@ bool chkResetRight();
 bool chkResetBack();
 bool chkResetFront();
 
-// Same as distanceReset (field-resets.h): side sensor 'L'/'R' first, then 'F'/'B'.
-// Logs which sensor set x/y at what heading, the raw/expected readings and old>new position.
-bool chkDistanceReset(char side_sensor, char end_sensor, double expected_side_mm, double expected_end_mm);
-
 // Same as driveTo, but logs a red FAIL line if the robot drove less than half the distance:
 //   ~0 ms             -> driveTo quit immediately
 //   V near 0          -> driveTo never sent power (heading/IMU problem, or motors unplugged)

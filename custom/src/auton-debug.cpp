@@ -6,7 +6,6 @@
 
 #include "../include/robot-config.h"
 #include "motor-control.h"
-#include "../include/field-resets.h"
 #include "../include/auton-debug.h"
 
 // Auton debug screen + checks. How to use them and what the screen shows: custom/include/auton-debug.h
@@ -195,27 +194,6 @@ bool chkResetLeft()  { return chkReset("rstL", resetPositionLeft,  left_sensor);
 bool chkResetRight() { return chkReset("rstR", resetPositionRight, right_sensor); }
 bool chkResetBack()  { return chkReset("rstB", resetPositionBack,  back_sensor); }
 bool chkResetFront() { return chkReset("rstF", resetPositionFront, front_sensor); }
-
-// Two lines: which sensor set which axis at what heading, then readings and old>new position, e.g.
-//   DR OK h270 (+0.4 off) R>y F>x
-//     R412/410 F151/150 x31.0>0.1 y-16.0>0.5        (reading/expected mm)
-bool chkDistanceReset(char side_sensor, char end_sensor, double expected_side_mm, double expected_end_mm) {
-  double old_x = x_pos, old_y = y_pos;
-  DistanceResetInfo info;
-  bool ok = distanceReset(side_sensor, end_sensor, expected_side_mm, expected_end_mm, &info);
-  if (!debug_checkpoints) return ok;
-  if (ok) {
-    addLog(green, "DR OK h%.0f (%+.1f off) %c>%c %c>%c", info.square_heading, info.off_square_deg,
-           side_sensor, info.side_axis, end_sensor, info.end_axis);
-    addLog(green, "  %c%.0f/%.0f %c%.0f/%.0f x%.1f>%.1f y%.1f>%.1f", side_sensor, info.side_mm, expected_side_mm,
-           end_sensor, info.end_mm, expected_end_mm, old_x, x_pos, old_y, y_pos);
-  } else {
-    addLog(red, "DR SKIP %s h%.1f %c=%.0f %c=%.0f", info.fail_reason, getInertialHeading(),
-           side_sensor, info.side_mm, end_sensor, info.end_mm);
-  }
-  drawDebugScreen();
-  return ok;
-}
 
 // ---- driveTo check: did it actually move? ----
 // "moved a/b" = inches driven / inches asked. "V l/r" = highest voltage the drive motors got.

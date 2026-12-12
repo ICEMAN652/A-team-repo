@@ -2,6 +2,12 @@
 #include "motor-control.h"
 #include "auton-selector.h"
 #include "../custom/include/autonomous.h"
+#include "../custom/include/mcl-control.h"
+
+// true = driver control shows the MCL tuning screen. SET BACK TO false BEFORE A MATCH.
+// Start spot for tuning (field-centered inches, heading), where you place the robot before pressing X.
+const bool mcl_tune_mode = false;
+const double mcl_tune_x = -46.8, mcl_tune_y = -23.4, mcl_tune_heading = 0;
 
 
 
@@ -51,22 +57,25 @@ void runDriver() {
    // Set brake mode to coast at the start of driver control
   stopChassis(coast);
   heading_correction = false;
+  if (mcl_tune_mode) startMclTuner(mcl_tune_x, mcl_tune_y, mcl_tune_heading);
 
   
 
   while (true) {
     
-    Brain.Screen.setCursor(6, 1);
-    Brain.Screen.print("X: %.2f in | Y: %.2f in", x_pos, y_pos);
-    Brain.Screen.setCursor(7, 1);
-    Brain.Screen.print("Lift: %.0f deg     ", lift.position(degrees));
-    // lift motor diagnostics: connected?, temp (C), current (A), own encoder (deg)
-    Brain.Screen.setCursor(8, 1);
-    Brain.Screen.print("P12: %s %.0fC %.1fA %.0fdeg   ", lift_1.installed() ? "OK" : "DC",
-                       lift_1.temperature(celsius), lift_1.current(amp), lift_1.position(degrees));
-    Brain.Screen.setCursor(9, 1);
-    Brain.Screen.print("P13: %s %.0fC %.1fA %.0fdeg   ", lift_2.installed() ? "OK" : "DC",
-                       lift_2.temperature(celsius), lift_2.current(amp), lift_2.position(degrees));
+    if (!mcl_tune_mode) {
+      Brain.Screen.setCursor(6, 1);
+      Brain.Screen.print("X: %.2f in | Y: %.2f in", x_pos, y_pos);
+      Brain.Screen.setCursor(7, 1);
+      Brain.Screen.print("Lift: %.0f deg     ", lift.position(degrees));
+      // lift motor diagnostics: connected?, temp (C), current (A), own encoder (deg)
+      Brain.Screen.setCursor(8, 1);
+      Brain.Screen.print("P12: %s %.0fC %.1fA %.0fdeg   ", lift_1.installed() ? "OK" : "DC",
+                         lift_1.temperature(celsius), lift_1.current(amp), lift_1.position(degrees));
+      Brain.Screen.setCursor(9, 1);
+      Brain.Screen.print("P13: %s %.0fC %.1fA %.0fdeg   ", lift_2.installed() ? "OK" : "DC",
+                         lift_2.temperature(celsius), lift_2.current(amp), lift_2.position(degrees));
+    }
 
       // true/false for controller button presses
       l1 = controller_1.ButtonL1.pressing();
@@ -252,16 +261,14 @@ void runPreAutonomous() {
 
   // Optional: MCL uses the distance sensors to keep odometry from drifting while driving.
   // Needs field-centered coordinates, so start each auton with setPose() at the real field position.
-  // startMcl();
+  // Each auton turns it on with mclOn() after setPose() (see custom/include/mcl-control.h).
 
   // Autonomous routines for the selector, in the order they appear on the Brain screen.
   // The first one is picked by default (until a choice is saved on the SD card).
-//addAuton("farside_3_cup_auton", farside_3_cup_auton);
-//addAuton("near_side_auton", near_side_auton);
-  addAuton("SKILLS", SKILLS);
+  addAuton("farside_3_cup_auton", farside_3_cup_auton);
+  addAuton("near_side_auton", near_side_auton);
   addAuton("farside", farside);
 //addAuton("farside_3_cup_auton", farside_3_cup_auton);
-  //addAuton("SKILLS", SKILLS);
   addAuton("Example", exampleAuton);
   addAuton("Move 2 in", movetwoinch); //pid  
   startAutonSelector();
