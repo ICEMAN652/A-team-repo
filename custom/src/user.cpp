@@ -4,10 +4,14 @@
 #include "../custom/include/autonomous.h"
 #include "../custom/include/mcl-control.h"
 
+// true = driver control shows the imu_scale test instead of driving (MCL STEP 4 in robot-config.cpp).
+// SET BACK TO false BEFORE A MATCH, the robot can't drive while it's on.
+const bool imu_scale_mode = false;
+
 // true = driver control shows the MCL tuning screen. SET BACK TO false BEFORE A MATCH.
 // Start spot for tuning (field-centered inches, heading), where you place the robot before pressing X.
 const bool mcl_tune_mode = false;
-const double mcl_tune_x = -46.8, mcl_tune_y = -23.4, mcl_tune_heading = 0;
+const double mcl_tune_x = -46.8, mcl_tune_y = -46.8, mcl_tune_heading = 0;
 
 
 
@@ -52,11 +56,19 @@ bool r1_prev = false;
 //const double CASCADE_HOME_TOL = 15.0; // degrees of slop around 0 
 
 
+// Set at the end of runPreAutonomous(). Driver control can start before that when there's no field control.
+static volatile bool pre_auton_done = false;
+
 void runDriver() {
   //r1 and r2
    // Set brake mode to coast at the start of driver control
   stopChassis(coast);
   heading_correction = false;
+  if (imu_scale_mode || mcl_tune_mode) {
+    // Let the IMU calibrate and the auton selector start first, so the test screen can shut the selector off.
+    while (!pre_auton_done) wait(10, msec);
+  }
+  if (imu_scale_mode) startImuScaleTest(5);  // never returns
   if (mcl_tune_mode) startMclTuner(mcl_tune_x, mcl_tune_y, mcl_tune_heading);
 
   
@@ -271,7 +283,9 @@ void runPreAutonomous() {
 //addAuton("farside_3_cup_auton", farside_3_cup_auton);
   addAuton("Example", exampleAuton);
   addAuton("Move 2 in", movetwoinch); //pid  
+  addAuton("PID Test", pidTest);
   startAutonSelector();
+  pre_auton_done = true;
 }
 
 

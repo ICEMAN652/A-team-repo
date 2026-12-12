@@ -12,6 +12,7 @@
 #include "../include/lift.h"
 #include "../include/auton-debug.h"
 #include "../include/mcl-control.h"
+#include "../include/heading-reset.h"
 
 // Adding a new auton:
 // 1. Write the function in this file.
@@ -39,6 +40,13 @@
 void movetwoinch(){
   driveTo(24, 1500, true, 12);
   //turnToAngle(90, 1300, true, 12);
+}
+
+//PID tuning: run one move at a time. Keep exit = true, since driveTo ignores the distance PID when it's false
+void pidTest(){
+  turnToAngle(90, 3000, true, 12);    // step 1: turn_kp/ki/kd (also try 45 and 180)
+  //driveTo(24, 3000, true, 12);      // step 2: distance_kp/ki/kd (also try 6, 48 and -24)
+  //driveTo(48, 4000, true, 12);      // step 3: heading_correction_kp/kd
 }
 
 //not gonna use (testing purposes) 

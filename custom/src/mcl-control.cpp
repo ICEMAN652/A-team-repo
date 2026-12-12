@@ -3,6 +3,7 @@
 #include "motor-control.h"
 #include "../include/robot-config.h"
 #include "../include/mcl-control.h"
+#include "../include/auton-debug.h"
 
 bool use_mcl = true;
 
@@ -108,13 +109,28 @@ static int tunerLoop() {
   return 0;
 }
 
+// Stops the auton selector and the auton debug screen, so only the test screen draws
+static void takeOverScreen() {
+  selector_running = false;
+  debug_checkpoints = false;
+  wait(100, msec);  // Let them finish what they were drawing
+  Brain.Screen.setFont(mono20);
+  Brain.Screen.setPenColor(white);
+  Brain.Screen.setFillColor(black);
+  Brain.Screen.clearScreen();
+}
+
+void startImuScaleTest(int turns) {
+  takeOverScreen();
+  stopChassis(coast);        // So the robot is easy to spin by hand
+  measureImuScale(turns);
+}
+
 void startMclTuner(double start_x, double start_y, double start_heading_deg) {
   tune_x = start_x;
   tune_y = start_y;
   tune_heading = start_heading_deg;
-  selector_running = false;  // Stop the auton selector from drawing over this screen
-  wait(50, msec);
-  Brain.Screen.clearScreen();
+  takeOverScreen();
   tunerRestart();
   mclOn();
   static bool started = false;

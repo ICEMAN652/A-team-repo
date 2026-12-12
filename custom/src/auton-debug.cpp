@@ -138,7 +138,7 @@ static int debugLoop() {
       drive_max_right_v = fmax(drive_max_right_v, fabs(right_chassis1.voltage(voltageUnits::volt)));
     }
     if (tick % 10 == 0) checkWires();          // every 100 ms
-    if (tick % 25 == 0) drawDebugScreen();     // every 250 ms
+    if (debug_checkpoints && tick % 25 == 0) drawDebugScreen();  // every 250 ms
     tick++;
     wait(10, msec);
   }
@@ -152,6 +152,7 @@ static void startDebug() {
 }
 
 void startAutonDebug(const char* auton_name) {
+  if (!debug_checkpoints) return;
   auton_start_ms = Brain.timer(msec);
   auton_title = auton_name;
   last_label = "start";

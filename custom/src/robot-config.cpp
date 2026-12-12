@@ -51,6 +51,11 @@ rotation vertical_tracker = rotation(PORT17, true);
 
 
 // Distance reset sensors
+// ---- MCL STEP 1: check the ports (2 min) ----
+// All the MCL steps are in this file: search for "MCL STEP". Do them in order, they build on each other.
+// HOW: set mcl_tune_mode = true in custom/src/user.cpp, download, run driver control. Cover one sensor
+//      at a time with your hand. The row with that sensor's name should drop to a few inches.
+// FIX: if a different row changes, swap the PORT numbers below.
 
 
 // Set these to random ports if you are not using distance resets
@@ -96,6 +101,13 @@ double vertical_tracker_dist_from_center = -1.0;
 double horizontal_tracker_diameter = 1.975; // Diameter of the horizontal tracker wheel (in inches)
 double vertical_tracker_diameter = 1.975; // Diameter of the vertical tracker wheel (in inches)
 
+// ---- MCL STEP 2: measure the sensor offsets ----
+// HOW: find the center of the robot (halfway between the left and right wheels, and halfway between the
+//      front and back wheels). Measure in inches from there to the FRONT FACE of each sensor.
+//      X: right of center is +, left is -.     Y: in front of center is +, behind is -.
+//      Always as if you're looking down with the robot facing away from you, even for the back sensor.
+// CHECK FIRST: the front (7, -1.25) and back (7, -5).
+// WRONG IF: the tuning screen's diff is off by the same amount at every distance from the wall.
 // Distance Reset setup
 // If you are not using all four distance sensors, just set the unused ones to 0
 // If you are not using distance resets these values will be ignored
@@ -141,7 +153,7 @@ double max_slew_decel_rev = 24;
 // Prevents too much slipping during boomerang movements
 // Decrease if there is too much drifting and inconsistency during boomerang
 // Increase for more speed during boomerang
-double chase_power = 2;
+double chase_power = 1.8;
 
 
 // ============================================================================
@@ -150,6 +162,16 @@ double chase_power = 2;
 // These also have defaults in the core files, so custom folders without them still build.
 // ============================================================================
 
+// ---- MCL STEP 4: imu_scale ----
+// MCL never fixes heading, it trusts the IMU. 1 degree off moves a 60 in reading's spot on the wall by 1 in.
+// HOW: 1. Set imu_scale_mode = true in custom/src/user.cpp, download, and keep the robot still while it starts.
+//      2. Run driver control with the robot lined up against a tile edge or wall.
+//      3. Spin it by hand 5 full turns CLOCKWISE and line it up in exactly the same place.
+//      4. Type the imu_scale from the screen below. Do it 3 times and use the middle number.
+//      5. Set imu_scale_mode back to false.
+// EXPECT: about 0.98 to 1.02. Anything else means the turns were miscounted or the IMU is loose.
+// ALSO: never touch the robot during the first 3 seconds after the program starts (the IMU is calibrating).
+//       To fix heading that drifts during an auton, use squareToWall() (custom/include/heading-reset.h).
 // Multiplies the IMU heading. Many V5 IMUs read a little off over full turns (e.g. 357 for 360).
 // Find yours with measureImuScale(), 1.0 = no correction
 double imu_scale = 1.0;
@@ -159,6 +181,7 @@ double imu_scale = 1.0;
 // Leave it off for moves meant to push into something until they time out. 350 or more avoids false exits.
 double stall_exit_msec = 0;
 
+// ---- MCL uses these three too. Leave them alone unless the notes below say otherwise ----
 // Distance resets: skip readings where the beam hits the wall at a steeper angle than this (degrees).
 // The sensor's beam is a cone about 12 degrees wide on each side, so steep readings get less exact
 double distance_reset_max_angle = 30;
@@ -169,14 +192,30 @@ double distance_reset_max_jump = 6;
 // For Override, about 18 keeps the corner loaders out of the readings
 double distance_reset_corner_margin = 18;
 
-// MCL (see startMcl() in custom/src/user.cpp): particle count (more = smoother but slower, up to 1000),
+// ---- MCL STEP 5: check it, then set the delay ----
+// CHECK: set mcl_tune_mode = true, put the robot's center at x -46.8, y -46.8 (where the tile seams cross) facing heading 0, press X.
+//        The Back and Left diff should be within about 1 in. If not, go back to steps 1-3.
+//        Then drive around for 20 seconds, stop, and tape-measure where the robot really is. The "robot"
+//        row should be closer to the truth than the "odom" row. A turns MCL on/off.
+// distance_sensor_delay_msec: change it ONLY if the position is wrong while driving at a wall but right
+//        once stopped. Try 30 and 50 and keep the best, then go 10 more that way if it's still improving.
+// mcl_particles: leave at 200. Lower it to 100 only if the ms number on the screen is above about 3.
+// mcl_max_range: leave at 60. Lower it to about 48 if far readings jump around.
+// MCL (turned on with mclOn(), see custom/include/mcl-control.h): particle count (more = smoother but slower, up to 1000),
 // longest distance reading it trusts (inches), and how far behind the distance sensor readings are (msec).
 // If the position lags while driving toward or away from a wall, adjust the delay.
-// The selector screen shows how long each MCL update takes; lower the particle count if it's more than a few msec
-int mcl_particles = 200;
+// The tuning screen shows how long each MCL update takes; lower the particle count if it's more than a few msec
+int mcl_particles = 205;
 double mcl_max_range = 60;
 double distance_sensor_delay_msec = 40;
 
+// ---- MCL STEP 3: distance_sensor_scale (do this before steps 4 and 5) ----
+// HOW: 1. Keep this at 1.0 and set mcl_tune_mode = true. Face a sensor square at a bare wall.
+//      2. Tape-measure from the sensor's face to the wall at about 24 in and 48 in. Write down the screen's
+//         reading at each (the first number on the row).
+//      3. Scale = tape / reading at 48 in. Example: tape 48.0, screen 48.6 -> 48.0 / 48.6 = 0.988
+// WRONG SETTING IF: it's right at 48 but off at 24. That's the sensor face or tape position, not the scale.
+// One number is used for all four sensors, so test each one and use the average.
 // Multiplies every distance sensor reading (resets and MCL). V5 distance sensors often read 1-3% long.
 // To measure yours: put the robot a tape-measured distance from a wall (2-4 ft), then use
 // (measured distance) / (what the sensor reads). 1.0 = no correction
