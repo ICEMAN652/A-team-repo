@@ -109,17 +109,18 @@ void farside(){
 //   driveTo distances, moveToPoint directions, lift and claw are unchanged.
 void farside_3_cup_auton(){
   startAutonDebug("FAR 3 CUP");
+  active_toggle.spin(fwd,12,volt);
   lift.setVelocity(100, velocityUnits::pct);
   liftTo(30, false);
   claw.spin(fwd,12,volt);
   setPose(0.2, -62.7, 0);
   chkResetBack();
-  active_toggle.spin(fwd,12,volt);
+  
   wait(450, msec);
   liftTo(206, false);
 
   chkDriveTo(7.9, 800, false, 9);
-  boomerang(-23.5, -47.6, 1, -90, 0.4, 1200, true, 10);//preload
+  boomerang(-23.5, -47.6, 1, -90, 0.4, 1050, true, 12);//preload
 
   claw.spin(fwd, 0, volt);
   chkResetLeft();                              // near side: chkResetRight
@@ -129,12 +130,12 @@ void farside_3_cup_auton(){
   claw.spin(reverse, 12, volt);//drop preload
   wait(100, msec);
   liftTo(90, false);
-  chkDriveTo(-7.54, 400, true, 12);//back out of allaince goal
+  chkDriveTo(-7.5, 400, true, 12);//back out of allaince goal
   liftTo(0, false);
   lift.setVelocity(100, velocityUnits::pct);
   claw.spin(fwd, 12, volt);
-  turnToAngle(-36, 860, false, 9);
-  chkDriveTo(17, 1000, true, 10);//allign to the first pin stack
+  turnToAngle(-36.75, 860, false, 9);
+  chkDriveTo(17, 900, true, 12);//allign to the first pin stack
   claw.spin(reverse,12,volt);
   chkDriveTo(7, 600, false, 5);//drive into it
   claw.spin(fwd,12,volt);                     //grab 1st pin and cup
@@ -142,7 +143,7 @@ void farside_3_cup_auton(){
   chkDriveTo(5.5, 500, true, 5);//intake
   lift.setVelocity(100, velocityUnits::pct);
   turnToAngle(-135, 1100, false, 9);
-  boomerang(-25.5, -46, 1, -186, 0.4, 900, true, 11);//drive back to allaicne goal
+  boomerang(-25.5, -46, 1, -186, 0.4, 900, true, 12);//drive back to allaicne goal
   lift.setVelocity(100, velocityUnits::pct);
   claw.spin(fwd, 0, volt);
   liftTo(140, true);
@@ -152,9 +153,9 @@ void farside_3_cup_auton(){
   liftTo(0, false);
   turnToAngle(-180, 400, true, 12);
   chkResetRight();                             // near side: chkResetLeft
-  boomerang(-36.2, -36, 1, -134, 0.2, 1350, true, 10);//prepare for second pin stack
+  boomerang(-35.56, -36, 1, -134, 0.2, 1550, true, 9);//prepare for second pin stack
   claw.spin(reverse, 12, volt);
-  chkDriveTo(14, 1060,false, 6);//drive into it
+  chkDriveTo(12, 1060,false, 6);//drive into it
   lift.setVelocity(100, velocityUnits::pct);
   claw.spin(fwd,12,volt);//grab it
   chkDriveTo(7, 420, true, 4);
@@ -168,16 +169,17 @@ void farside_3_cup_auton(){
   liftTo(250, true, 300);
   claw.spin(reverse, 12, volt);//score
 
-  moveToPoint(1,-48,-1,700, false, 12);
+  moveToPoint(2,-48,-1,700, false, 12);
   liftTo(0, false);
   turnToAngle(0, 650, true, 12);
-  moveToPoint(1.2,-28,1,500,false,12);
+  moveToPoint(2.2,-28,1,500,false,12);
   claw.spin(reverse,12,volt);
-  driveTo(4.1, 500, false, 5);
+  driveTo(2.5, 500, false, 4);
   claw.spin(fwd, 12, volt);
+  driveTo(4, 350, true, 3.5);
+  wait(10,msec);
   liftTo(500, false);
-  driveTo(3.6, 350, true, 3.5);
-  moveToPoint(1.2,-4.6,1,500,false,12);
+  moveToPoint(2.2,-4.6,1,500,false,12);
   wait(150, msec);
   lift.setVelocity(100, velocityUnits::pct);
   liftTo(350, false, 500);
@@ -203,27 +205,28 @@ void near_side_auton(){
   //chkResetLeft();
   //moveToPoint(0, -6, 1, 400, true, 12);
   active_toggle.spin(fwd,12,volt);
-  wait(400, msec);
+  wait(560, msec);
   liftTo(206, false);
   //chkResetBack();
 
   //chain_bar_1.spinToPosition(50, degrees, 80, velocityUnits::pct, false);
   //boomerang(22, -49, 1, 90, 0.4, 1400, true, 8);//drive to alliance goal
-  chkDriveTo(7.9, 800, false, 9);
+  chkDriveTo(7.9, 800, false, 11);
   //turnToAngle(90, 700, false, 9);
   //chkDriveTo(23.5, 1000, true, 12);//preload
-  boomerang(23.5, -47.2, 1, 90, 0.4, 1200, true, 9);//preload
+  boomerang(23.5, -46.4, 1, 90, 0.4, 1200, true, 9);//preload
+
 
   claw.spin(fwd, 0, volt);
   chkResetRight();
   lift.setVelocity(100, velocityUnits::pct);
   liftTo(20, true);
-  //wait(200,msec);
+  wait(200,msec);
   active_toggle.spin(fwd,0,volt);
   claw.spin(reverse, 12, volt);//drop preload
   wait(100, msec);
   liftTo(90, false);
-  chkDriveTo(-7.67, 400, true, 12);//back out of allaince goal
+  chkDriveTo(-7.7, 400, true, 12);//back out of allaince goal
   liftTo(0, false);
   //chkResetRight();
   lift.setVelocity(100, velocityUnits::pct);
@@ -231,7 +234,7 @@ void near_side_auton(){
   //turnToAngle(45, 550, false, 12);
   claw.spin(fwd, 12, volt);
   turnToAngle(36, 860, false, 9);
-  chkDriveTo(17, 1000, true, 10);//allign to the first pin stack
+  chkDriveTo(16, 1000, true, 10);//allign to the first pin stack
   //boomerang(14.94, -33, 1, 30, 0.2, 1400, true, 7);//drive to the first pin stack and align
   //chkDriveTo(6, 750, false, 5);//drive into it
   //wait(100, msec);
@@ -246,19 +249,21 @@ void near_side_auton(){
   //liftTo(30, true);
   //cascade.spinToPosition(1420, degrees, 90, velocityUnits::pct, false);
   turnToAngle(135, 1100, false, 9);
-  boomerang(22.5, -46, 1, 186, 0.4, 900, true, 11);//drive back to allaicne goal
+  boomerang(23.5, -45, 1, 186, 0.4, 1200, true, 9);//drive back to allaicne goal
   //chain_bar_1.spinToPosition(50, degrees, 80, velocityUnits::pct, false);
   //wait(100, msec);
-  lift.setVelocity(100, velocityUnits::pct);
-  claw.spin(fwd, 0, volt);
+  lift.setVelocity(50, velocityUnits::pct);
+  //claw.spin(fwd, 0, volt);
   liftTo(140, true);
+  
   claw.spin(reverse, 12, volt);//score the first pin stack
+  wait(50, msec);
   //wait(100, msec);
   //cascade.spinToPosition(550, degrees, 90, velocityUnits::pct, true); //lower b4 score
   //chain_bar_pnuematics.set(true);//score the pin stack on allaince goal
   //cascade.spinToPosition(1220, degrees, 90, velocityUnits::pct, false);
 
-  chkDriveTo(-8, 550, false, 10);
+  chkDriveTo(-8, 550, true, 10);
   liftTo(0, false);
   //cascade.spinToPosition(0, degrees, 90, velocityUnits::pct, false);
   //chain_bar_1.spinToPosition(0, degrees, 90, velocityUnits::pct, false);
@@ -266,12 +271,12 @@ void near_side_auton(){
   chkResetLeft();
   //turnToAngle(155, 800, true, 12);
   //claw.spin(fwd, 12, volt);
-  boomerang(37.2, -36, 1, 134, 0.2, 1350, true, 10);//prepare for second pin stack
+  boomerang(37.5, -36, 1, 133, 0.2, 1550, true, 8);//prepare for second pin stack
   //wait(300, msec);
   claw.spin(reverse, 12, volt);
   //chkDriveTo(4.2, 700, false, 5);//drive into it
   //chain_bar_pnuematics.set(false);//pick up second pin stack
-  chkDriveTo(12.7,960,false,6);//drive into it
+  chkDriveTo(15,1760,false,3);//drive into it
   //chkDriveTo(3, 300, false, 7);
   lift.setVelocity(100, velocityUnits::pct);
   claw.spin(fwd,12,volt);//grab it
@@ -280,28 +285,29 @@ void near_side_auton(){
   liftTo(150, false);
   
 
-  moveToPoint(24, -22.4, 1, 1050, false, 12);//get out of area
+  moveToPoint(24, -20.4, 1, 1100, false, 12);//get out of area
   liftTo(400, false);
-  boomerang(-22, -51, 1, -90, 0.3, 1450, false, 12);//allign to neutral goal
-  driveTo(5, 300, true, 7);
+  boomerang(-21, -49.6, 1, -90, 0.3, 1450, false, 12);//allign to neutral goal
+  driveTo(5, 400, true, 7);
+  wait(300, msec);
   chkResetLeft();
   liftTo(250, true, 300);
   claw.spin(reverse, 12, volt);//score
-
+/*
   moveToPoint(0,-48,-1,700, false, 12);
   liftTo(0, false);
   turnToAngle(0, 650, true, 12);
-  moveToPoint(1.2,-28,1,500,false,12);
+  moveToPoint(0,-29.5,1,500,false,12);
   claw.spin(reverse,12,volt);
   driveTo(3.9, 500, false, 5);
   claw.spin(fwd, 12, volt);
-  liftTo(500, false);
+  liftTo(500, false);*/
   //liftTo(60, false);
-  driveTo(3.6, 350, true, 3.5);
-  moveToPoint(2.2,-4.6,1,500,false,12); 
+  /*driveTo(3.6, 350, true, 3.5);
+  moveToPoint(0,-4.6,1,500,false,12); 
   wait(150, msec);
   lift.setVelocity(100, velocityUnits::pct);
-  liftTo(350, false, 500);
+  liftTo(350, false, 500);*/
   //claw.spin(reverse,12,volt);
 
 
@@ -349,6 +355,7 @@ void SKILLS(){
   lift.setVelocity(100, velocityUnits::pct);
   liftTo(30, false);
   setPose(-0.2, -62.7, 0);
+  claw.spin(fwd,12,volt);
   //lift.spinToPosition(220, degrees, true);
   //claw.spin(fwd, 6, volt);
   //wait(100, msec);
@@ -359,15 +366,15 @@ void SKILLS(){
   //chkResetLeft();
   //moveToPoint(0, -6, 1, 400, true, 12);
   active_toggle.spin(fwd,12,volt);
-  wait(460, msec);
+  wait(550, msec);
   liftTo(210, false);
   //chkResetBack();
 
   //chain_bar_1.spinToPosition(50, degrees, 80, velocityUnits::pct, false);
   //boomerang(22, -49, 1, 90, 0.4, 1400, true, 8);//drive to alliance goal
-  chkDriveTo(7.7, 800, false, 9);
+  chkDriveTo(7.8, 800, false, 9);
   turnToAngle(90, 700, false, 12);
-  chkDriveTo(23.5, 1000, true, 8);//preload
+  chkDriveTo(22, 1000, true, 8);//preload
   claw.spin(fwd, 0, volt);
   chkResetRight();
   lift.setVelocity(50, velocityUnits::pct);
@@ -384,7 +391,7 @@ void SKILLS(){
   //chain_bar_1.spinToPosition(0, degrees, 80, velocityUnits::pct, false);
   //turnToAngle(45, 550, false, 12);
   claw.spin(fwd, 12, volt);
-  turnToAngle(34, 860, true, 9);
+  turnToAngle(33, 860, true, 9);
   chkDriveTo(17, 1000, true, 12);//allign to the first pin stack
   //boomerang(14.94, -33, 1, 30, 0.2, 1400, true, 7);//drive to the first pin stack and align
   //chkDriveTo(6, 750, false, 5);//drive into it
@@ -394,13 +401,13 @@ void SKILLS(){
   claw.spin(reverse,12,volt);
   chkDriveTo(4, 600, false, 3);//drive into it
   claw.spin(fwd,12,volt);
-  chkDriveTo(3, 500, true, 3);//intake
-  lift.setVelocity(70, velocityUnits::pct);
+  chkDriveTo(5, 500, true, 3);//intake
+  //lift.setVelocity(70, velocityUnits::pct);
   liftTo(30, true);
   liftTo(400, false);
   //cascade.spinToPosition(1420, degrees, 90, velocityUnits::pct, false);
   turnToAngle(135, 1100, false, 9);
-  boomerang(22, -48.5, 1, 186, 0.4, 1000, true, 11);//drive back to allaicne goal
+  boomerang(24, -48.5, 1, 186, 0.4, 1000, true, 11);//drive back to allaicne goal
   //chain_bar_1.spinToPosition(50, degrees, 80, velocityUnits::pct, false);
   wait(100, msec);
   lift.setVelocity(60, velocityUnits::pct);
@@ -420,25 +427,25 @@ void SKILLS(){
   chkResetLeft();
   //turnToAngle(155, 800, true, 12);
   //claw.spin(fwd, 12, volt);
-  boomerang(36.5, -36, 1, 134, 0.3, 1500, true, 7);//prepare for second pin stack
-  wait(300, msec);
+  boomerang(39.5, -38, 1, 133, 0.2, 1650, true, 8);//prepare for second pin stack
+  //wait(300, msec);
   claw.spin(reverse, 12, volt);
   //chkDriveTo(4.2, 700, false, 5);//drive into it
   //chain_bar_pnuematics.set(false);//pick up second pin stack
-  chkDriveTo(13, 950, false, 5.5);//drive into it
+  chkDriveTo(7.7, 1050, false, 4.5);//drive into it
   lift.setVelocity(75, velocityUnits::pct);
   claw.spin(fwd,12,volt);
   chkDriveTo(5, 400, true, 5);
   liftTo(50, true);
-  liftTo(700, false);
+  liftTo(600, false);
   //cascade.spinToPosition(800, degrees, 90, velocityUnits::pct, false);
   wait(120, msec);
   turnToAngle(-90, 800, true, 12);
   boomerang(26, -45.5, 1, -90, 0.3, 1458, true, 8);//score second pin stack point
   wait(300, msec);
   claw.spin(fwd,2,volt);
-  lift.setVelocity(50, velocityUnits::pct);
-  liftTo(400, true, 950);
+  lift.setVelocity(40, velocityUnits::pct);
+  liftTo(100, true, 950);
   claw.spin(reverse,12,volt);//score second pin stack point
   //lift.spinToPosition(700, degrees, true);
   wait(500, msec);
@@ -454,9 +461,9 @@ void SKILLS(){
   chkDriveTo(14.8, 950, true, 9);//matchload #1
   //wait(200, msec);
   liftTo(50, true);
-  liftTo(775, false);
+  liftTo(805, false);
   chkDriveTo(-6, 600, false, 12);
-  boomerang(27, -46.5, 1, -90, 0.3, 1758, true, 6);//scoring the first matchloader point
+  boomerang(27, -48.5, 1, -90, 0.3, 1758, true, 9);//scoring the first matchloader point
   wait(450, msec);
   lift.setVelocity(50, velocityUnits::pct);
   liftTo(530, true, 1300);
@@ -488,11 +495,11 @@ void SKILLS(){
   chkDriveTo(-8, 800, true, 12);
   turnToAngle(180, 1000, true, 12);
   liftTo(0, false);
-/* checkpoint("preDR");
+checkpoint("preDR");
   chkDistanceReset('L', 'F', 377, 690);
   checkpoint("postDR");
   claw.spin(fwd,12,volt);
-  moveToPoint(20, -8, 1, 900, true, 12);//go to matchloader
+  moveToPoint(11, -8, 1, 900, true, 12);//go to matchloader
   checkpoint("mtp1");
   turnToAngle(185, 900, true, 12);
   chkDriveTo(8, 700, true, 12);//pick it up
@@ -509,9 +516,9 @@ void SKILLS(){
   driveChassis(0,0);
   //chkDriveTo(-80, 5600, true, 12);
   checkpoint("back8");
-  moveToPoint(11, 6, 1, 900, true, 10);
-  turnToAngle(4, 700, true, 12);
-  driveTo(8, 600, true, 12);
+  moveToPoint(-0.2, 5, 1, 900, true, 10);
+  turnToAngle(5, 700, true, 12);
+  driveTo(8.7, 600, true, 12);
   //boomerang(2, 26, 1, 0, 0.3, 800, true, 12);
   liftTo(60, true, 670);
   claw.spin(reverse, 12, volt);
@@ -522,7 +529,7 @@ void SKILLS(){
   chkDistanceReset('L', 'F', 377, 690);
   checkpoint("postDR");
   claw.spin(fwd,12,volt);
-  moveToPoint(12.5, -10, 1, 900, true, 12);//go to matchloader
+  moveToPoint(9.5, -10, 1, 900, true, 12);//go to matchloader
   checkpoint("mtp1");
   turnToAngle(178, 900, true, 12);
   chkDriveTo(9, 700, true, 12);//pick it up
@@ -539,15 +546,15 @@ void SKILLS(){
   driveChassis(0,0);
   //chkDriveTo(-80, 5600, true, 12);
   checkpoint("back8");
-  moveToPoint(6, 10, 1, 700, true, 12);
-  turnToAngle(0, 700, true, 12);
-  boomerang(6, 26, 1, 0, 0.3, 800, true, 12);
+  moveToPoint(2, 0, 1, 900, true, 10);//second mathcloader scoring
+  turnToAngle(5.3, 700, true, 12);
+  driveTo(11.7, 600, true, 12);
   liftTo(260, true, 670);
   claw.spin(reverse, 12, volt);
 
 
   chkDriveTo(-7, 500, false, 12);
-  claw.spin(fwd, 12, volt);
+  claw.spin(fwd, 12, volt);//intake
   turnToAngle(180, 1000, true, 12);
   liftTo(0, false);
   resetPositionLeft();
@@ -559,25 +566,20 @@ void SKILLS(){
   wait(200, msec);
   chkDriveTo(-10, 600, true, 12);
 
+  liftTo(805, false);
   turnToAngle(0, 1000, true, 12);
   resetPositionRight();
   chkDistanceReset('R', 'B', 150, 410);
-  liftTo(775, false);
   boomerang(-12, 24, 1, 0, 0.3, 800, true, 9);//score
   driveTo(8, 600, true, 12);
   liftTo(530, true, 1300);
   claw.spin(reverse, 12, volt);
 
   chkDriveTo(-10, 600, false, 12);
-  claw.spin(fwd,12,volt);
-  turnToAngle(180, 800,true,12);
-  liftTo(0, false);
-  resetPositionLeft();
-  boomerang(0,0,1,180,0.3,800,true,10);
-  driveTo(9, 600, true,12);
-  liftTo(50, true);
-
-  chkDriveTo(-10, 600, true, 12);
+  resetPositionBack();
+  resetPositionRight();
+  moveToPoint(2, 0, 1, 4900, true, 12);//second mathcloader scoring
+  
 
   /*turnToAngle(0, 1000, true, 12);
   resetPositionRight();

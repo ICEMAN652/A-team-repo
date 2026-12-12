@@ -55,9 +55,9 @@ rotation vertical_tracker = rotation(PORT17, true);
 
 // Set these to random ports if you are not using distance resets
 distance left_sensor = distance(PORT10);
-distance right_sensor = distance(PORT19); 
+distance right_sensor = distance(PORT15); 
 distance back_sensor = distance(PORT4);
-distance front_sensor = distance(PORT15);
+distance front_sensor = distance(PORT19);
 
 
 // ============================================================================
