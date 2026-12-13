@@ -61,8 +61,25 @@ struct MotorState {
   int stop_mode = 0;          // Brake mode of the last stop
   double rpm = 0;
   double raw_deg = 0, zero_deg = 0;
+  bool seeking = false;       // Going to seek_raw_deg at up to seek_percent (spinToPosition, spinFor)
+  double seek_raw_deg = 0, seek_percent = 50;
   bool drive = false;
 };
+
+// One step of a move to a position: slow down near the target, then hold there
+void updateSeek(MotorState& m) {
+  if (!m.seeking) return;
+  double error = m.seek_raw_deg - m.raw_deg;
+  if (std::fabs(error) < 2) {
+    m.seeking = false;
+    m.mode = 0;
+    m.command = 0;
+    m.stop_mode = 2;
+    return;
+  }
+  m.mode = 2;
+  m.command = (error > 0 ? 1 : -1) * std::fmin(m.seek_percent, std::fabs(error) * 0.5 + 5);
+}
 std::map<int32_t, MotorState>& motors() { static std::map<int32_t, MotorState> m; return m; }
 
 struct ImuState { double zero_true_deg = 0, offset = 0, drift = 0, calibrate_until = -1; };
@@ -184,6 +201,7 @@ void physicsStep(double dt) {
   // Mechanism motors: speed follows the command quickly, position integrates
   for (auto& entry : motors()) {
     MotorState& m = entry.second;
+    updateSeek(m);
     if (m.drive) continue;
     double target = m.mode == 1 ? m.command / 12.0 * m.free_rpm : (m.mode == 2 ? m.command / 100.0 * m.free_rpm : 0);
     double tau = (m.mode == 0 && m.stop_mode == 0) ? 0.4 : 0.05;
@@ -484,12 +502,20 @@ bool threadRunning(int32_t id) {
 }
 
 void motorRegister(int32_t port, double free_rpm) { if (free_rpm > 0) motors()[port].free_rpm = free_rpm; }
-void motorVoltage(int32_t port, double volts) { MotorState& m = motors()[port]; m.mode = 1; m.command = std::max(-12.0, std::min(12.0, volts)); }
-void motorPercent(int32_t port, double percent) { MotorState& m = motors()[port]; m.mode = 2; m.command = std::max(-100.0, std::min(100.0, percent)); }
-void motorStop(int32_t port, int brake_mode) { MotorState& m = motors()[port]; m.mode = 0; m.command = 0; m.stop_mode = brake_mode < 0 ? m.stopping : brake_mode; }
+void motorVoltage(int32_t port, double volts) { MotorState& m = motors()[port]; m.seeking = false; m.mode = 1; m.command = std::max(-12.0, std::min(12.0, volts)); }
+void motorPercent(int32_t port, double percent) { MotorState& m = motors()[port]; m.seeking = false; m.mode = 2; m.command = std::max(-100.0, std::min(100.0, percent)); }
+void motorStop(int32_t port, int brake_mode) { MotorState& m = motors()[port]; m.seeking = false; m.mode = 0; m.command = 0; m.stop_mode = brake_mode < 0 ? m.stopping : brake_mode; }
 void motorSetStopping(int32_t port, int brake_mode) { motors()[port].stopping = brake_mode; }
 void motorSetVelocity(int32_t port, double percent) { motors()[port].velocity_setting = percent; }
 double motorVelocitySetting(int32_t port) { return motors()[port].velocity_setting; }
+void motorSeek(int32_t port, double deg, double percent) {
+  MotorState& m = motors()[port];
+  m.seek_raw_deg = deg + m.zero_deg;
+  m.seek_percent = std::min(100.0, std::fabs(percent));
+  m.seeking = true;
+  updateSeek(m);
+}
+bool motorSeeking(int32_t port) { return motors()[port].seeking; }
 double motorPositionDeg(int32_t port) { MotorState& m = motors()[port]; return m.raw_deg - m.zero_deg; }
 void motorSetPositionDeg(int32_t port, double deg) { MotorState& m = motors()[port]; m.zero_deg = m.raw_deg - deg; }
 double motorRpm(int32_t port) { return motors()[port].rpm; }

@@ -75,7 +75,7 @@ double distance_between_wheels = 10.25;
 
 
 // motor to wheel gear ratio * wheel diameter (in inches) * pi
-double wheel_distance_in = (36.0 / 60) * 3.25 * M_PI;
+double wheel_distance_in = (36.0 / 45) * 3.25 * M_PI;
 
 
 // PID Constants for movement
@@ -144,7 +144,7 @@ double min_output = 6; // Minimum output voltage to motors while chaining moveme
 
 
 // Maximum allowed change in voltage output per 10 msec during movement
-double max_slew_accel_fwd = 24;
+double max_slew_accel_fwd = 1.5;
 double max_slew_decel_fwd = 24;
 double max_slew_accel_rev = 24;
 double max_slew_decel_rev = 24;
@@ -153,7 +153,7 @@ double max_slew_decel_rev = 24;
 // Prevents too much slipping during boomerang movements
 // Decrease if there is too much drifting and inconsistency during boomerang
 // Increase for more speed during boomerang
-double chase_power = 1.8;
+double chase_power = 2;
 
 
 // ============================================================================
@@ -173,7 +173,6 @@ double chase_power = 1.8;
 // ALSO: never touch the robot during the first 3 seconds after the program starts (the IMU is calibrating).
 //       To fix heading that drifts during an auton, use squareToWall() (custom/include/heading-reset.h).
 // Multiplies the IMU heading. Many V5 IMUs read a little off over full turns (e.g. 357 for 360).
-// Find yours with measureImuScale(), 1.0 = no correction
 double imu_scale = 1.0;
 
 // End a motion early once the robot has been stuck (not moving or turning) for this long, in msec.

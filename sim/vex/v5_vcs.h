@@ -208,7 +208,7 @@ namespace vex {
     }
     double velocity(percentUnits units) { (void)units; return rwsim::motorRpm(_port) / rwsim::motorFreeRpm(_port) * 100.0; }
     bool isSpinning() { return std::fabs(rwsim::motorRpm(_port)) > 1; }
-    bool isDone() { return true; }
+    bool isDone() { return !rwsim::motorSeeking(_port); }
     double current(currentUnits units = currentUnits::amp) { (void)units; return 0.5; }
     double current(percentUnits units) { (void)units; return 20; }
     double voltage(voltageUnits units = voltageUnits::volt) { (void)units; return 0; }
@@ -223,16 +223,21 @@ namespace vex {
     void spinFor(directionType dir, double rotation, rotationUnits units, bool waitForCompletion = true) {
       spinToPosition(position(units) + (dir == directionType::rev ? -rotation : rotation), units, waitForCompletion);
     }
+    void spinFor(directionType dir, double rotation, rotationUnits units, double velocity, velocityUnits units_v, bool waitForCompletion = true) {
+      spinToPosition(position(units) + (dir == directionType::rev ? -rotation : rotation), units, velocity, units_v, waitForCompletion);
+    }
+    // Uses the speed from setVelocity(), and keeps going in the background if it doesn't wait
     void spinToPosition(double rotation, rotationUnits units, bool waitForCompletion = true) {
-      double target = toDeg(rotation, units);
-      auto step = [this, target] {
-        double error = target - rwsim::motorPositionDeg(_port);
-        if (std::fabs(error) < 2) { rwsim::motorStop(_port, 2); return true; }
-        rwsim::motorPercent(_port, (error > 0 ? 1 : -1) * std::fmin(50.0, std::fabs(error) * 0.5 + 5));
-        return false;
-      };
-      if (!waitForCompletion) { step(); return; }
-      while (!step()) rwsim::sleepMs(10);
+      seek(toDeg(rotation, units), rwsim::motorVelocitySetting(_port), waitForCompletion);
+    }
+    void spinToPosition(double rotation, rotationUnits units, double velocity, velocityUnits units_v, bool waitForCompletion = true) {
+      double pct = units_v == velocityUnits::pct ? velocity : (units_v == velocityUnits::rpm ? velocity : velocity / 6.0) / rwsim::motorFreeRpm(_port) * 100.0;
+      seek(toDeg(rotation, units), pct, waitForCompletion);
+    }
+   private:
+    void seek(double target_deg, double percent, bool waitForCompletion) {
+      rwsim::motorSeek(_port, target_deg, percent);
+      while (waitForCompletion && !isDone()) rwsim::sleepMs(10);
     }
   };
 
@@ -263,9 +268,19 @@ namespace vex {
     double velocity(percentUnits units) { return ports.empty() ? 0 : motor(ports[0]).velocity(units); }
     double current(currentUnits units = currentUnits::amp) { (void)units; return 0.5 * ports.size(); }
     double temperature(temperatureUnits units = temperatureUnits::celsius) { (void)units; return 30; }
+    bool isDone() {
+      for (int32_t p : ports) if (!motor(p).isDone()) return false;
+      return true;
+    }
     bool isSpinning() { return !ports.empty() && motor(ports[0]).isSpinning(); }
     void spinFor(directionType dir, double rotation, rotationUnits units, bool waitForCompletion = true) {
       for (size_t i = 0; i < ports.size(); i++) motor(ports[i]).spinFor(dir, rotation, units, i + 1 == ports.size() ? waitForCompletion : false);
+    }
+    void spinFor(directionType dir, double rotation, rotationUnits units, double velocity, velocityUnits units_v, bool waitForCompletion = true) {
+      for (size_t i = 0; i < ports.size(); i++) motor(ports[i]).spinFor(dir, rotation, units, velocity, units_v, i + 1 == ports.size() ? waitForCompletion : false);
+    }
+    void spinToPosition(double rotation, rotationUnits units, double velocity, velocityUnits units_v, bool waitForCompletion = true) {
+      for (size_t i = 0; i < ports.size(); i++) motor(ports[i]).spinToPosition(rotation, units, velocity, units_v, i + 1 == ports.size() ? waitForCompletion : false);
     }
     void spinToPosition(double rotation, rotationUnits units, bool waitForCompletion = true) {
       for (size_t i = 0; i < ports.size(); i++) motor(ports[i]).spinToPosition(rotation, units, i + 1 == ports.size() ? waitForCompletion : false);

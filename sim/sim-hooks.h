@@ -20,6 +20,8 @@ namespace rwsim {
   void motorSetStopping(int32_t port, int brake_mode);
   void motorSetVelocity(int32_t port, double percent);
   double motorVelocitySetting(int32_t port);
+  void motorSeek(int32_t port, double deg, double percent); // Go to a position and hold, in the background
+  bool motorSeeking(int32_t port);                          // Still on the way there
   double motorPositionDeg(int32_t port);
   void motorSetPositionDeg(int32_t port, double deg);
   double motorRpm(int32_t port);
